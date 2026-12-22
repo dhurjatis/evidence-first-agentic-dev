@@ -9,7 +9,8 @@
 //   {
 //     "title": "to-do app",
 //     "protected": ["INTENT.md", "AGENTS.md", "todo.test.js", "check.js"],
-//     "checks": [ { "name": "Acceptance tests", "cmd": "node --test" }, ... ]
+//     "checks": [ { "name": "Acceptance tests", "cmd": "node --test" }, ... ],
+//     "notChecked": [ "Browser run: needs a human or a browser runner" ]   (optional, listed in the pack)
 //   }
 //
 // "protected" files are the contract, the tests and the checks. The agent must not change them, so a
@@ -61,6 +62,12 @@ if (!fs.existsSync(LOCK)) {
     if (!same) failed++;
     lines.push('- ' + f + ': ' + (same ? 'unchanged' : 'CHANGED OR MISSING'));
   }
+}
+if ((config.notChecked || []).length) {
+  lines.push('');
+  lines.push('## Not checked by this pack');
+  lines.push('');
+  for (const n of config.notChecked) lines.push('- ' + n);
 }
 lines.push('');
 lines.push('Verdict: ' + (failed ? 'NOT READY. ' + failed + ' problem(s) above.' : 'all checks passed. A human still decides at the gate.'));

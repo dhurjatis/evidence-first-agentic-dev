@@ -10,11 +10,11 @@ A small, dependency-free kit for working with coding agents when passing tests a
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Agent skills | `.claude/skills/` | Seven short skills a coding agent loads: intent contract, small-batch build, independent verifier, mutation check, evidence pack, autonomy tier, learn from escape |
+| Agent skills | `.claude/skills/` | Eight short skills a coding agent loads: intent contract, small-batch build, independent verifier, mutation check, evidence pack, autonomy tier, learn from escape, container deploy |
 | Templates | `templates/` | Intent contract, agent rules, evidence pack, human gate checklist, autonomy tiers |
 | Mutation runner | `tools/mutate.js` | Breaks your code on purpose and reports whether your tests notice |
 | Evidence pack | `tools/evidence-pack.js` | Runs the checks, verifies the contract/tests/checks were not edited, writes `EVIDENCE.md` |
-| Worked example | `examples/todo-app/` | A to-do app built under the method, with real numbers |
+| Worked example | `examples/todo-app/` | A to-do app built under the method, with real numbers. A standalone version with Docker deployment and a stage-by-stage git history lives in [evidence-first-todo-demo](https://github.com/dhurjatis/evidence-first-todo-demo) |
 | Docs | `docs/` | [Method](docs/METHOD.md), [tutorial](docs/TUTORIAL.md), [related reading](docs/RELATED.md) |
 
 Needs Node 18 or newer. No packages to install.
