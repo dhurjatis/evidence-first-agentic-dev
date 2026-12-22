@@ -1,0 +1,9 @@
+{
+  "title": "to-do app",
+  "protected": ["INTENT.md", "AGENTS.md", "todo.test.js", "check.js", "mutations.json"],
+  "checks": [
+    { "name": "Acceptance tests", "cmd": "node --test" },
+    { "name": "Static safety and budget check", "cmd": "node check.js" },
+    { "name": "Mutation check", "cmd": "node ../../tools/mutate.js --src todo.js --tests todo.test.js --mutations mutations.json --allow \"parse accepts non-array\"" }
+  ]
+}

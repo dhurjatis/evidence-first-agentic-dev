@@ -1,0 +1,19 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests, static check, mutation check
+        run: npm test
+      - name: Evidence pack (verifies the committed protected.lock.json)
+        working-directory: examples/todo-app
+        run: node ../../tools/evidence-pack.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: examples/todo-app/EVIDENCE.md
