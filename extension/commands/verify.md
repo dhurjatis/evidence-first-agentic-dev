@@ -18,7 +18,7 @@ $ARGUMENTS
 2. Run the evidence pack and read the generated `EVIDENCE.md`, not the builder's summary:
 
    ```bash
-   node .specify/extensions/evidence/scripts/evidence.js pack
+   node .specify/extensions/evidence/scripts/evidence.js pack --config specs/<feature>/evidence.config.json
    ```
 
 3. For each requirement, find the test or trace that proves it. A requirement with no proof is a finding.

@@ -134,15 +134,19 @@ function loadConfig(args) {
   const cfgPath = path.resolve(typeof args.config === 'string' ? args.config : 'evidence.config.json');
   if (!fs.existsSync(cfgPath)) die('Config not found: ' + cfgPath + '. Create evidence.config.json (see extension/README.md).');
   const config = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-  return { config, dir: path.dirname(cfgPath), cfgPath };
+  const dir = path.dirname(cfgPath);
+  // `root` (relative to the config file) is where protected paths and check commands are resolved.
+  // The lock file and EVIDENCE.md stay next to the config, so each feature keeps its own.
+  const root = path.resolve(dir, config.root || '.');
+  return { config, dir, root, cfgPath };
 }
 
 function lock(args) {
-  const { config, dir } = loadConfig(args);
+  const { config, dir, root } = loadConfig(args);
   const lockFile = path.join(dir, 'protected.lock.json');
   const lockData = {};
   for (const f of config.protected || []) {
-    const abs = path.join(dir, f);
+    const abs = path.join(root, f);
     if (!fs.existsSync(abs)) die('Protected file missing: ' + f);
     lockData[f] = sha(abs);
   }
@@ -151,7 +155,7 @@ function lock(args) {
 }
 
 function pack(args) {
-  const { config, dir } = loadConfig(args);
+  const { config, dir, root } = loadConfig(args);
   const lockFile = path.join(dir, 'protected.lock.json');
   const outFile = path.join(dir, config.output || 'EVIDENCE.md');
   const lines = [];
@@ -160,7 +164,7 @@ function pack(args) {
   lines.push('| Check | Result | Last line of output |', '| --- | --- | --- |');
   for (const c of config.checks || []) {
     const cmd = c.cmd.replace(/\$EVIDENCE/g, JSON.stringify(process.execPath) + ' ' + JSON.stringify(SELF));
-    const r = cp.spawnSync(cmd, { cwd: dir, shell: true, encoding: 'utf8', env: cleanEnv() });
+    const r = cp.spawnSync(cmd, { cwd: root, shell: true, encoding: 'utf8', env: cleanEnv() });
     const ok = r.status === 0;
     if (!ok) failed++;
     const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).pop() || '';
@@ -173,7 +177,7 @@ function pack(args) {
   } else {
     const lockData = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
     for (const [f, h] of Object.entries(lockData)) {
-      const abs = path.join(dir, f);
+      const abs = path.join(root, f);
       const same = fs.existsSync(abs) && sha(abs) === h;
       if (!same) failed++;
       lines.push('- ' + f + ': ' + (same ? 'unchanged' : 'CHANGED OR MISSING'));

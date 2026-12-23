@@ -12,10 +12,10 @@ $ARGUMENTS
 
 ## Steps
 
-1. Run the trace check from the folder that holds `evidence.config.json`, using the spec and test paths from that file:
+1. Run the trace check for the active feature, using the spec and test paths from `specs/<feature>/evidence.config.json`:
 
    ```bash
-   node .specify/extensions/evidence/scripts/evidence.js trace --spec <spec.md> --tests <test paths>
+   node .specify/extensions/evidence/scripts/evidence.js trace --spec specs/<feature>/spec.md --tests <test paths>
    ```
 
 2. Report the matrix it prints. If any requirement is **unmapped**, write the missing test (name it with the requirement ID, for example `FR-004 edit follows the add rules`) and rerun. If a test cites a requirement that is **not in the spec**, the test is stale or the spec lost a requirement; ask the person which.

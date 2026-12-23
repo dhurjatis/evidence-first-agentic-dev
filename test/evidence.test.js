@@ -133,3 +133,20 @@ test('pack fails when any check fails', () => {
   run(['lock'], d);
   assert.strictEqual(run(['pack'], d).status, 1);
 });
+
+test('config root: paths and checks resolve from root, lock and pack output stay beside the config', () => {
+  const d = tmp();
+  write(d, 'src/rules.md', '// FR-001\n');
+  write(d, 'specs/001/spec.md', '- **FR-001**: System MUST x\n');
+  write(d, 'specs/001/evidence.config.json', JSON.stringify({
+    title: 'rooted', root: '../..', protected: ['src/rules.md', 'specs/001/spec.md'],
+    checks: [{ name: 'trace', cmd: '$EVIDENCE trace --spec specs/001/spec.md --tests src' }]
+  }));
+  assert.strictEqual(run(['lock', '--config', 'specs/001/evidence.config.json'], d).status, 0);
+  assert.ok(fs.existsSync(path.join(d, 'specs/001/protected.lock.json')));
+  const r = run(['pack', '--config', 'specs/001/evidence.config.json'], d);
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.ok(fs.existsSync(path.join(d, 'specs/001/EVIDENCE.md')));
+  write(d, 'src/rules.md', '// FR-001 tampered\n');
+  assert.strictEqual(run(['pack', '--config', 'specs/001/evidence.config.json'], d).status, 1);
+});

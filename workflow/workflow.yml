@@ -35,6 +35,9 @@ inputs:
   evidence_plan_verdict:
     type: string
     default: ""
+  evidence_tests_verdict:
+    type: string
+    default: ""
   evidence_ship_verdict:
     type: string
     default: ""
@@ -86,7 +89,7 @@ steps:
 
   - id: lock-exists
     type: shell
-    run: 'test -s protected.lock.json || { echo "No protected.lock.json: the lock step did not run." >&2; exit 1; }'
+    run: 'F=$(ls -d specs/*/ | sort | tail -1); test -s "${F}protected.lock.json" || { echo "No protected.lock.json in ${F}: the lock step did not run." >&2; exit 1; }'
 
   - id: implement
     command: speckit.implement
@@ -105,6 +108,19 @@ steps:
     integration: "{{ inputs.integration }}"
     input:
       args: "{{ inputs.spec }}"
+
+  - id: review-added-tests
+    type: gate
+    verdict_input: evidence_tests_verdict
+    message: "Review any tests and mutations the mutation step added. Approve to lock them (second lock)."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: relock
+    command: speckit.evidence.lock
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "Second lock: add mutations.json and any approved new tests to protected, then lock again."
 
   - id: verify-independent
     type: if
@@ -125,7 +141,7 @@ steps:
 
   - id: pack
     type: shell
-    run: 'node .specify/extensions/evidence/scripts/evidence.js pack'
+    run: 'F=$(ls -d specs/*/ | sort | tail -1); node .specify/extensions/evidence/scripts/evidence.js pack --config "${F}evidence.config.json"'
 
   - id: ship
     type: gate

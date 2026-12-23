@@ -1,10 +1,10 @@
 {
   "title": "<feature name>",
+  "root": "../..",
   "protected": [
     ".specify/memory/constitution.md",
     "specs/<NNN-feature>/spec.md",
-    "<path/to/tests>",
-    "mutations.json"
+    "<path/to/tests>"
   ],
   "checks": [
     { "name": "Tests", "cmd": "<your test command>" },

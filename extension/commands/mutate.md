@@ -25,6 +25,7 @@ $ARGUMENTS
    - **Real gap**: add a test (cite the requirement ID) that kills it. Add the test *as a new locked-file change approved by a human*, because tests are protected.
    - **Equivalent mutant**: the change cannot alter observable behaviour. Pass its name with `--allow` and write one sentence of reasoning in the evidence pack.
 4. Rerun until every survivor is explained.
+5. Ask a human to approve the added tests and `mutations.json`, then re-lock (see `/speckit-evidence-lock`, second lock).
 
 ## Rules
 

@@ -26,16 +26,17 @@ bash /path/to/evidence-first-agentic-dev/install.sh
 ```
 Then run `/speckit-constitution` with the principles from `constitution/evidence-principles.md`. A worked example, built this way, is in [evidence-first-todo-demo](https://github.com/dhurjatis/evidence-first-todo-demo).
 
-Run it as a workflow: `specify workflow run evidence-first --input spec="..." --input verifier_model=<a different model>`. Or step through manually with the slash commands: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, implement the tests, `/speckit-evidence-lock`, implement the rest, `/speckit-converge`, `/speckit-evidence-mutate`, `/speckit-evidence-verify`, `/speckit-evidence-pack`, then decide.
+Run it as a workflow: `specify workflow run evidence-first --input spec="..." --input verifier_model=<a different model>`. Or step through manually with the slash commands: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, implement the tests, `/speckit-evidence-lock`, implement the rest, `/speckit-converge`, `/speckit-evidence-mutate`, a human check of any tests it added, a second `/speckit-evidence-lock`, `/speckit-evidence-verify`, `/speckit-evidence-pack`, then decide.
 
 ## The checks, concretely
 
 ```bash
 node .specify/extensions/evidence/scripts/evidence.js trace  --spec specs/001-x/spec.md --tests tests
 node .specify/extensions/evidence/scripts/evidence.js mutate --src todo.js --tests todo.test.js --mutations mutations.json
-node .specify/extensions/evidence/scripts/evidence.js lock
-node .specify/extensions/evidence/scripts/evidence.js pack
+node .specify/extensions/evidence/scripts/evidence.js lock --config specs/001-x/evidence.config.json
+node .specify/extensions/evidence/scripts/evidence.js pack --config specs/001-x/evidence.config.json
 ```
+Each feature keeps its own `evidence.config.json`, lock file and `EVIDENCE.md` under `specs/<feature>/`, because `FR-001` exists in every spec.
 - **trace**: every `FR-nnn` in `spec.md` must be cited by a test, and no test may cite a requirement the spec lost.
 - **mutate**: injects the bugs you list, runs the tests against each, and fails if any survives unexplained.
 - **lock / pack**: hashes the files that define "done" (constitution, spec, tests, mutations). The pack fails if any changed, and lists what it did **not** check.
@@ -43,7 +44,7 @@ node .specify/extensions/evidence/scripts/evidence.js pack
 ## What is and is not verified here
 
 - `evidence.js`: 13 tests (`npm test`).
-- Extension, preset and workflow: installed into a fresh project with the real Spec Kit 1.5.0 CLI (`specify extension add --dev`, `preset add --dev`, `workflow add`); the workflow's 14-step graph is accepted by `specify workflow info`. CI repeats this.
+- Extension, preset and workflow: installed into a fresh project with the real Spec Kit 1.5.0 CLI (`specify extension add --dev`, `preset add --dev`, `workflow add`); the workflow's 16-step graph is accepted by `specify workflow info`. CI repeats this.
 - **Not run:** the workflow end to end with a live agent, and the command prompts against a live agent. They are prompts; how well an agent follows them is untested here.
 - The mutation runner is plain text replacement on one file. For a large codebase use a mature tool (Stryker, mutmut, PIT, cargo-mutants) and record its report.
 - The lock detects edits; it does not stop an agent with write access to the lock file. Keep the lock in a reviewed commit and check it in CI.
