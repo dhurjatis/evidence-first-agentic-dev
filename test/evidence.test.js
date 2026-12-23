@@ -150,3 +150,16 @@ test('config root: paths and checks resolve from root, lock and pack output stay
   write(d, 'src/rules.md', '// FR-001 tampered\n');
   assert.strictEqual(run(['pack', '--config', 'specs/001/evidence.config.json'], d).status, 1);
 });
+
+test('pack includes a hand-written notes file under "Added by hand"', () => {
+  const d = packFixture();
+  const cfg = JSON.parse(fs.readFileSync(path.join(d, 'evidence.config.json'), 'utf8'));
+  cfg.notes = 'EVIDENCE-notes.md';
+  write(d, 'evidence.config.json', JSON.stringify(cfg));
+  write(d, 'EVIDENCE-notes.md', 'Rollback: git revert, not tried.\n');
+  run(['lock'], d);
+  assert.strictEqual(run(['pack'], d).status, 0);
+  const out = fs.readFileSync(path.join(d, 'EVIDENCE.md'), 'utf8');
+  assert.match(out, /## Added by hand/);
+  assert.match(out, /Rollback: git revert, not tried\./);
+});
