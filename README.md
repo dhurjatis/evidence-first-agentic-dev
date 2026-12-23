@@ -1,64 +1,56 @@
-# Evidence-first agentic development
+# Evidence-first agentic development, on GitHub Spec Kit
 
-A small, dependency-free kit for working with coding agents when passing tests are not enough.
+[GitHub Spec Kit](https://github.com/github/spec-kit) makes an agent write a spec, a plan and a task list before it writes code. This repo adds what happens **after the build**: a way to find out whether the result deserves trust.
 
-**The idea:** humans own intent, constraints and accountability. Agents do the work. Evidence, not agent confidence, moves the work forward.
+> Humans own intent, constraints and accountability. Agents do the work. Evidence, not agent confidence, moves the work forward.
 
-![Two loops and a human gate](docs/img/loop.png)
+It is a Spec Kit **extension**, **preset** and **workflow**, plus one dependency-free Node script. Nothing here forks or patches Spec Kit.
 
-## What is in the box
+![Spec-driven front half, evidence-first back half](docs/img/layers.png)
 
-| Piece | Where | What it does |
+## What it adds
+
+| Piece | What it is | What it does |
 | --- | --- | --- |
-| Agent skills | `.claude/skills/` | Eight short skills a coding agent loads: intent contract, small-batch build, independent verifier, mutation check, evidence pack, autonomy tier, learn from escape, container deploy |
-| Templates | `templates/` | Intent contract, agent rules, evidence pack, human gate checklist, autonomy tiers |
-| Mutation runner | `tools/mutate.js` | Breaks your code on purpose and reports whether your tests notice |
-| Evidence pack | `tools/evidence-pack.js` | Runs the checks, verifies the contract/tests/checks were not edited, writes `EVIDENCE.md` |
-| Worked example | `examples/todo-app/` | A to-do app built under the method, with real numbers. A standalone version with Docker deployment and a stage-by-stage git history lives in [evidence-first-todo-demo](https://github.com/dhurjatis/evidence-first-todo-demo) |
-| Docs | `docs/` | [Method](docs/METHOD.md), [tutorial](docs/TUTORIAL.md), [related reading](docs/RELATED.md) |
+| Preset `evidence-first` | appends to the spec template, wraps `/speckit-tasks` | Specs gain **Operating Constraints** (autonomy tier, change budget, rollback) and a **Verification Plan**. Tasks make tests mandatory, test-first and tagged with the requirement they cover (`FR-004 ...`). |
+| Extension `evidence` | six commands plus `evidence.js` | `lock`, `trace`, `mutate`, `verify`, `pack`, `learn`. Pass/fail comes from exit codes, not from an agent's summary. |
+| Workflow `evidence-first` | extends the bundled cycle | Spec gate, plan gate, tests first, **lock**, build, converge, mutation check, **independent verifier on another model**, evidence pack, **human ship gate**. |
+| Constitution principles | [text to paste](constitution/evidence-principles.md) | Eight short, checkable rules. |
 
-Needs Node 18 or newer. No packages to install.
-
-## Try it in two minutes
+## Install (Spec Kit 1.5.0)
 
 ```bash
-git clone https://github.com/dhurjatis/evidence-first-agentic-dev
-cd evidence-first-agentic-dev
-npm test            # 11 tests, static check, 17 mutations
-npm run evidence    # writes examples/todo-app/EVIDENCE.md
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.5.0
+specify init my-app --integration claude && cd my-app
+bash /path/to/evidence-first-agentic-dev/install.sh
 ```
+Then run `/speckit-constitution` with the principles from `constitution/evidence-principles.md`. A worked example, built this way, is in [evidence-first-todo-demo](https://github.com/dhurjatis/evidence-first-todo-demo).
 
-Expected: 11 of 11 tests pass; 16 of 17 mutants killed; 1 equivalent mutant, named and explained in `examples/todo-app/evidence.config.json`.
+Run it as a workflow: `specify workflow run evidence-first --input spec="..." --input verifier_model=<a different model>`. Or step through manually with the slash commands: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, implement the tests, `/speckit-evidence-lock`, implement the rest, `/speckit-converge`, `/speckit-evidence-mutate`, `/speckit-evidence-verify`, `/speckit-evidence-pack`, then decide.
 
-## Use it with a coding agent
+## The checks, concretely
 
-1. Open your own project with Claude Code (or any agent that reads `AGENTS.md` and `SKILL.md` files).
-2. Copy `.claude/skills/`, `templates/` and `tools/` into it. Copy `templates/AGENTS.md` to the project root and fill in the commands.
-3. Ask the agent: *"Use the intent-contract skill to write a contract for <change>."* Approve it.
-4. Ask it to build with `small-batch-build`. Run `node tools/evidence-pack.js --lock` before it starts so edits to the contract, tests or checks are caught.
-5. Ask a separate session to use `independent-verifier`. Review `EVIDENCE.md` against `templates/GATE_CHECKLIST.md`, then decide.
+```bash
+node .specify/extensions/evidence/scripts/evidence.js trace  --spec specs/001-x/spec.md --tests tests
+node .specify/extensions/evidence/scripts/evidence.js mutate --src todo.js --tests todo.test.js --mutations mutations.json
+node .specify/extensions/evidence/scripts/evidence.js lock
+node .specify/extensions/evidence/scripts/evidence.js pack
+```
+- **trace**: every `FR-nnn` in `spec.md` must be cited by a test, and no test may cite a requirement the spec lost.
+- **mutate**: injects the bugs you list, runs the tests against each, and fails if any survives unexplained.
+- **lock / pack**: hashes the files that define "done" (constitution, spec, tests, mutations). The pack fails if any changed, and lists what it did **not** check.
 
-Other agents: the skills are plain Markdown. Paste a skill's steps into your agent's rules file.
+## What is and is not verified here
 
-## The method in one screen
+- `evidence.js`: 13 tests (`npm test`).
+- Extension, preset and workflow: installed into a fresh project with the real Spec Kit 1.5.0 CLI (`specify extension add --dev`, `preset add --dev`, `workflow add`); the workflow's 14-step graph is accepted by `specify workflow info`. CI repeats this.
+- **Not run:** the workflow end to end with a live agent, and the command prompts against a live agent. They are prompts; how well an agent follows them is untested here.
+- The mutation runner is plain text replacement on one file. For a large codebase use a mature tool (Stryker, mutmut, PIT, cargo-mutants) and record its report.
+- The lock detects edits; it does not stop an agent with write access to the lock file. Keep the lock in a reviewed commit and check it in CI.
+- No benchmark is claimed. Spec Kit is evolving quickly; this is pinned to 1.5.0.
 
-- **Build loop:** Intent, Context, Build, Verify. **Human gate** at the crossing. **Run loop:** Deploy, Run, Observe, Learn. Learn feeds the next Intent.
-- **Six practices:** intent contract before work; independent verification (builder is not verifier); autonomy by blast radius; evals as tests; small budgeted batches; context as a versioned artifact.
-- **Tiers:** T0 suggest, T1 branch plus human merge, T2 auto-merge of preclassified low-risk types, T3 act in production inside budgets. Start at T1.
+## Docs
 
-Full write-up: [docs/METHOD.md](docs/METHOD.md).
+[Method](docs/METHOD.md) · [How it maps onto Spec Kit](docs/SPECKIT-MAPPING.md) · [Related reading](docs/RELATED.md)
 
-## Honest limits
-
-- The method is the author's synthesis of existing practice (Agile, CI/CD, harness engineering, mutation testing). It has not been tested at scale and no benchmarks are claimed.
-- In the example, one agent session wrote both the code and the checks. A real team should use a different verifier, ideally a different model or a person.
-- `mutate.js` uses plain text replacement on a small file. For real projects use a mature tool (Stryker, mutmut, PIT, cargo-mutants) and keep this one as a teaching aid.
-- `evidence-pack.js` detects edits by hash. It does not stop an agent with write access from editing the lock file, so keep the lock in a reviewed commit and verify in CI.
-
-## Related work
-
-See [docs/RELATED.md](docs/RELATED.md). This repo is independent and original; it does not copy code from other projects.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT licensed. Independent of GitHub; not affiliated with or endorsed by it.

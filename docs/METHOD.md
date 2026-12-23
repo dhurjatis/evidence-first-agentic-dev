@@ -1,59 +1,39 @@
 # The method
 
-**Principle.** Humans own intent, constraints and accountability. Agents perform the work. Evidence, not agent confidence, moves the work forward.
+Two halves, one gate.
 
-## Two loops and a human gate
+**Front half: spec-driven development** (Spec Kit). Constitution, specify, clarify, plan, tasks. A human approves the spec and the plan.
 
-![Two loops](img/loop.png)
+**Back half: evidence** (this repo). Tests-first and locked, build, converge, trace, mutation check, independent verification, evidence pack, ship gate, learn.
 
-| # | Stage | Owner | Artifact | Exit criterion |
-| --- | --- | --- | --- | --- |
-| 1 | Intent | Human | `INTENT.md` | Contract approved; tier and budget set |
-| 2 | Context | Human + agent | `AGENTS.md`, docs | Rules current and testable |
-| 3 | Build | Agent | Branch, tests, code | Inside budget; checks green |
-| 4 | Verify | Independent verifier | `EVIDENCE.md` | Pack generated and passing |
-| Gate | Decide | Human | Gate checklist | Merge, send back or stop |
-| 5 | Deploy | Pipeline | Release | Rollback tested |
-| 6 | Run | System | Production | Inside budgets |
-| 7 | Observe | Agent + human | Traces, metrics | Anomalies surfaced |
-| 8 | Learn | Human + agent | New test, new rule | Every escape becomes a test; feeds the next Intent |
+![Layers](img/layers.png)
 
 ## Six practices
 
-1. **Intent contract before the agent starts.** Goal, numbered acceptance checks, out of scope, tier, change budget, rollback. Skill: `intent-contract`.
-2. **Independent verification.** The builder is not the verifier. The agent cannot edit the tests, the checks or its own logs. Skill: `independent-verifier`; tool: `evidence-pack.js --lock`.
-3. **Autonomy by blast radius.** Skill: `autonomy-tier`.
-4. **Evals as tests.** If behaviour cannot be checked by a command, it is not an acceptance check yet. Test the tests with `mutate.js`. Skill: `mutation-check`.
-5. **Small, budgeted batches.** Limits on files, lines, dependencies, cost and runtime. Skill: `small-batch-build`.
-6. **Context as a versioned artifact.** `AGENTS.md` changes through review. Skill: `learn-from-escape` feeds it.
+1. **Intent is a spec a human approved**, with operating constraints: autonomy tier, change budget, rollback.
+2. **Tests first, cited by requirement.** Each `FR-nnn` has a test named for it. `trace` enforces it.
+3. **The build cannot edit what defines done.** `lock` hashes the constitution, spec, tests and mutations; `pack` fails if they changed.
+4. **Verification is independent.** A fresh session, ideally another model, reports findings and never fixes. In the workflow this is the `verifier_model` input.
+5. **Tests are tested.** The mutation check is the only measurement here of whether the tests would notice a bug.
+6. **Autonomy is earned by blast radius.** T0 suggest, T1 branch and human merge, T2 auto-merge of preclassified reversible low-risk change types, T3 act in production inside budgets. Start at T1; demote after any escape; an agent never raises its own tier.
 
-## Autonomy tiers
+## The evidence pack
 
-| Tier | Agent may | Human |
-| --- | --- | --- |
-| T0 | Suggest only | Does the work |
-| T1 | Open a change on a branch | Reviews evidence, merges |
-| T2 | Merge preclassified, reversible, low-risk change types after automated gates | Samples afterwards |
-| T3 | Act in production inside budgets | Owns the kill switch |
-
-Start everything at T1. Earn T2 per change type. Demote after an escape.
-
-## Evidence pack
-
-Diff, acceptance-test results, mutation score, security checks, browser or API traces, policy violations, change-budget compliance, rollback instructions, and what was not checked.
+Check results, locked-file status, trace matrix, mutation counts, and an explicit **not checked** list. A human adds what a tool cannot know (traces from a browser run, rollback tried or not).
 
 ## Measures worth tracking
 
-Escape rate, first-pass verify rate, review minutes per change, rework rate, policy blocks, tier mix. No benchmark values are claimed here; measure your own baseline first.
+Escape rate, first-pass verify rate, review minutes per change, rework rate, tier mix. No values are claimed here; measure your own baseline.
 
 ## Anti-patterns
 
-- The agent writes the code and the only checks.
-- Approving a contract after the build.
-- Promoting a tier because the demo went well.
-- A pack that is typed by the agent instead of generated.
+- One session writes the code and the only checks.
+- Approving the spec after the build.
+- Promoting a tier because a demo went well.
+- A pack typed by the agent instead of generated.
 - Counting coverage as quality.
+- Letting the verifier "just fix" what it finds.
 
-## What is borrowed, what is new, what is unproven
+## Unproven
 
-Borrowed: the loops from Agile and CI/CD; harness thinking; mutation testing; blast-radius thinking from operations. New here: the explicit gate between the two loops, tiers attached to change types, and a generated evidence pack as the unit of review. Unproven: all of it at team scale.
+The combination has been exercised on one small app by one author. Treat it as a hypothesis to try on your own work.

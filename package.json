@@ -1,11 +1,7 @@
 {
   "name": "evidence-first-agentic-dev",
   "version": "0.1.0",
-  "description": "A small kit for evidence-first development with coding agents: contract, skills, mutation check, evidence pack.",
+  "description": "An evidence layer for GitHub Spec Kit: requirement-to-test trace, mutation check, independent verifier, evidence pack and a human ship gate.",
   "license": "MIT",
-  "private": false,
-  "scripts": {
-    "test": "cd examples/todo-app && node --test && node check.js && node ../../tools/mutate.js --src todo.js --tests todo.test.js --mutations mutations.json --allow \"parse accepts non-array\"",
-    "evidence": "cd examples/todo-app && node ../../tools/evidence-pack.js"
-  }
+  "scripts": { "test": "node --test test/evidence.test.js" }
 }

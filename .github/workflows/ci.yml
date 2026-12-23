@@ -1,19 +1,24 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  evidence:
+  tool-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Tests, static check, mutation check
-        run: npm test
-      - name: Evidence pack (verifies the committed protected.lock.json)
-        working-directory: examples/todo-app
-        run: node ../../tools/evidence-pack.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: evidence
-          path: examples/todo-app/EVIDENCE.md
+        with: { node-version: 20 }
+      - run: node --test test/evidence.test.js
+  installs-into-spec-kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Spec Kit 1.5.0 and the evidence layer into a scratch project
+        run: |
+          uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.5.0
+          specify init scratch --integration claude --non-interactive --ignore-agent-tools
+          cd scratch
+          bash ../install.sh
+          specify workflow info evidence-first
+          test -f .specify/extensions/evidence/scripts/evidence.js
+          grep -q speckit.evidence.trace .specify/extensions.yml

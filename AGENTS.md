@@ -1,9 +1,8 @@
 # Working on this repo
 
-This repo is a methodology kit. Keep it small and honest.
+This repo is an extension, a preset and a workflow for GitHub Spec Kit, plus one dependency-free Node script.
 
-- Tools live in `tools/` and have no dependencies. Keep them that way.
-- Skills live in `.claude/skills/<name>/SKILL.md`. Each has a name, a one-line description that says when to use it, and short steps.
-- The worked example is `examples/todo-app`. Its `check.js` fails if a `package.json` exists in that folder.
-- Before you change a tool, run `npm test` from the repo root.
-- Do not claim benchmarks or results this repo has not measured.
+- `extension/scripts/evidence.js` has no dependencies. Keep it that way. Run `npm test` after any change.
+- Command prompts in `extension/commands/` should delegate every pass/fail decision to `evidence.js`, not to the agent's judgement.
+- Before changing the manifests, install them into a scratch project with the real CLI (`specify extension add --dev`, `specify preset add --dev`, `specify workflow add`). CI does the same.
+- Do not claim results this repo has not measured, and say what was not run.
